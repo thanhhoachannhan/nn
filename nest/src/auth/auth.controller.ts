@@ -1,15 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './passport/local-auth.guard';
 import { Public, ResponseMessage } from '@/decorator/customize';
 import { ChangePasswordAuthDto, CodeAuthDto, CreateAuthDto } from './dto/create-auth.dto';
-import { MailerService } from '@nestjs-modules/mailer';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { EmailService } from '@/email/email.service';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
-    private readonly mailerService: MailerService
+    private readonly emailService: EmailService
   ) { }
 
   @Post("login")
@@ -18,6 +19,20 @@ export class AuthController {
   @ResponseMessage("Fetch login")
   handleLogin(@Request() req) {
     return this.authService.login(req.user);
+  }
+
+  @Post("refresh")
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ResponseMessage("Refresh token")
+  handleRefreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+    return this.authService.refreshAccessToken(refreshTokenDto);
+  }
+
+  @Post("logout")
+  @ResponseMessage("Logout")
+  handleLogout(@Request() req) {
+    return this.authService.logout(req.user._id);
   }
 
   @Post('register')
@@ -53,18 +68,16 @@ export class AuthController {
   }
   @Get('mail')
   @Public()
-  testMail() {
-    this.mailerService
-      .sendMail({
-        to: 'ads.hoidanit@gmail.com', // list of receivers
-        subject: 'Testing Nest MailerModule ✔', // Subject line
-        text: 'welcome', // plaintext body
-        template: "register",
-        context: {
-          name: "Eric",
-          activationCode: 123456789
-        }
-      })
+  async testMail() {
+    await this.emailService.sendMail({
+      to: 'ads.hoidanit@gmail.com',
+      subject: 'Testing Nest MailModule ✔',
+      template: "register",
+      context: {
+        name: "Eric",
+        activationCode: 123456789
+      }
+    });
     return "ok";
   }
 }

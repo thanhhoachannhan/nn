@@ -10,7 +10,7 @@ import mongoose from 'mongoose';
 import { ChangePasswordAuthDto, CodeAuthDto, CreateAuthDto } from '@/auth/dto/create-auth.dto';
 import { v4 as uuidv4 } from 'uuid';
 import dayjs from 'dayjs';
-import { MailerService } from '@nestjs-modules/mailer';
+import { EmailService } from '@/email/email.service';
 
 @Injectable()
 export class UsersService {
@@ -19,7 +19,7 @@ export class UsersService {
     @InjectModel(User.name)
     private userModel: Model<User>,
 
-    private readonly mailerService: MailerService
+    private readonly emailService: EmailService
   ) { }
 
   isEmailExist = async (email: string) => {
@@ -86,6 +86,10 @@ export class UsersService {
     return await this.userModel.findOne({ email })
   }
 
+  async findById(id: string) {
+    return await this.userModel.findById(id)
+  }
+
   async update(updateUserDto: UpdateUserDto) {
     return await this.userModel.updateOne(
       { _id: updateUserDto._id }, { ...updateUserDto });
@@ -123,15 +127,7 @@ export class UsersService {
     })
 
     //send email
-    this.mailerService.sendMail({
-      to: user.email, // list of receivers
-      subject: 'Activate your account at Thanh', // Subject line
-      template: "register",
-      context: {
-        name: user?.name ?? user.email,
-        activationCode: codeId
-      }
-    })
+    await this.emailService.sendActivationMail(user.email, user?.name ?? user.email, codeId);
     //trả ra phản hồi
     return {
       _id: user._id
@@ -185,15 +181,7 @@ export class UsersService {
     })
 
     //send email
-    this.mailerService.sendMail({
-      to: user.email, // list of receivers
-      subject: 'Activate your account at Thanh', // Subject line
-      template: "register",
-      context: {
-        name: user?.name ?? user.email,
-        activationCode: codeId
-      }
-    })
+    await this.emailService.sendActivationMail(user.email, user?.name ?? user.email, codeId);
     return { _id: user._id }
   }
 
@@ -216,15 +204,7 @@ export class UsersService {
     })
 
     //send email
-    this.mailerService.sendMail({
-      to: user.email, // list of receivers
-      subject: 'Change your password account at Thanh', // Subject line
-      template: "register",
-      context: {
-        name: user?.name ?? user.email,
-        activationCode: codeId
-      }
-    })
+    await this.emailService.sendPasswordResetMail(user.email, user?.name ?? user.email, codeId);
     return { _id: user._id, email: user.email }
   }
 
@@ -252,6 +232,10 @@ export class UsersService {
       throw new BadRequestException("Mã code không hợp lệ hoặc đã hết hạn")
     }
 
+  }
+
+  async updateRefreshToken(userId: string, refreshToken: string | null) {
+    await this.userModel.findByIdAndUpdate(userId, { refreshToken });
   }
 
 }
