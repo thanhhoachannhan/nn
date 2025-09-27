@@ -1,21 +1,21 @@
 # Next.js template
-Template này được sử dụng cho video fullstack Next.js/Nest.js của tác giả Hỏi Dân IT (Eric)
+Template này được sử dụng cho video fullstack Next.js/Nest.js của tác giả Thanh (Eric)
 
 ### Môi trường chạy dự án: Node.js v20.14.0
 https://nodejs.org/download/release/v20.14.0/
 
 ## Về tác giả
-Mọi thông tin về Tác giả Hỏi Dân IT, các bạn có thể tìm kiếm tại đây:
+Mọi thông tin về Tác giả Thanh, các bạn có thể tìm kiếm tại đây:
 
 Website chính thức: https://hoidanit.vn/
 
-Youtube “Hỏi Dân IT” : https://www.youtube.com/@hoidanit
+Youtube “Thanh” : https://www.youtube.com/Thanh
 
-Tiktok “Hỏi Dân IT” :  https://www.tiktok.com/@hoidanit
+Tiktok “Thanh” :  https://www.tiktok.com/Thanh
 
-Fanpage “Hỏi Dân IT” : https://www.facebook.com/askITwithERIC/
+Fanpage “Thanh” : https://www.facebook.com/askITwithERIC/
 
-Udemy Hỏi Dân IT: https://www.udemy.com/user/eric-7039/
+Udemy Thanh: https://www.udemy.com/user/eric-7039/
 
 ===
 
